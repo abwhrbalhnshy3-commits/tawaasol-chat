@@ -1,0 +1,18 @@
+{
+  "previewPort": 3000,
+  "healthPath": "/",
+  "startCommand": "docker compose -f docker-compose.base44.yml up -d",
+  "secrets": [
+    {
+      "name": "JWT_SECRET",
+      "description": "مفتاح توقيع رموز الدخول (JWT). وُلّد تلقائياً للتطوير — استبدله بقيمة عشوائية طويلة في الإنتاج.",
+      "requiredAtBoot": true,
+      "generatedForDevelopment": true
+    },
+    {
+      "name": "AI_API_KEY",
+      "description": "اختياري: مفتاح متوافق مع OpenAI لتشغيل المساعد الذكي بنموذج خارجي. بدونه يعمل المساعد المحلي المدمج.",
+      "requiredAtBoot": false
+    }
+  ]
+}

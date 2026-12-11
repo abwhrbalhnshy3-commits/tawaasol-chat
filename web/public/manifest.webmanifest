@@ -1,0 +1,23 @@
+{
+  "name": "تواصل — دردشة ومكالمات",
+  "short_name": "تواصل",
+  "description": "تطبيق دردشة ومكالمات عربي مع مساعد ذكي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b141a",
+  "theme_color": "#007a63",
+  "categories": ["social", "communication"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "المحادثات", "url": "/", "description": "فتح قائمة المحادثات" },
+    { "name": "المساعد الذكي", "url": "/assistant", "description": "التحدث مع مساعد تواصل" }
+  ]
+}
