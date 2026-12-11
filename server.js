@@ -1,5 +1,6 @@
 const express = require('express');
 const http = require('http');
+const path = require('path');
 const { Server } = require('socket.io');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -45,7 +46,9 @@ if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
   }
 }
 
-const onlineUsers = new Map();
+const { onlineUsers, setIO } = require('./lib/realtime');
+const requireApiAuth = require('./middleware/auth');
+setIO(io);
 
 // Health / info route for the web preview
 app.get('/', (req, res) => {
@@ -58,6 +61,10 @@ app.get('/', (req, res) => {
 });
 
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
+
+// JSON API used by the web client — every route below requires a bearer token.
+app.use('/api', requireApiAuth, require('./routes'));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/twasol_chat', {
   useNewUrlParser: true,

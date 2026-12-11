@@ -25,7 +25,7 @@ services:
       - ./:/app
       - node_modules:/app/node_modules
     ports:
-      - "3000:3000"
+      - "3001:3000"
     env_file:
       - ./.env.base44-defaults
       - /run/base44/app.env
@@ -41,7 +41,45 @@ services:
       timeout: 5s
       retries: 5
       start_period: 90s
+    labels:
+      base44.project: "Tawaasol Chat API"
+      base44.kind: api
+      base44.port: 3001
+
+  web:
+    image: node:22
+    working_dir: /app/web
+    restart: on-failure
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - ./:/app
+      - web_node_modules:/app/web/node_modules
+    ports:
+      - "3000:3000"
+    environment:
+      - API_TARGET=http://app:3000
+      - BASE44_PREVIEW_MODE
+      - BASE44_SANDBOX_HOST_DOMAIN
+      - __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS
+    command: ["sh", "-ec", "npm ci --no-audit --no-fund && exec npx vite --host 0.0.0.0 --port 3000"]
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+    labels:
+      base44.project: "Tawaasol Chat"
+      base44.kind: web
+      base44.port: 3000
 
 volumes:
   mongo_data:
   node_modules:
+  web_node_modules:

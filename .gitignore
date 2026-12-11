@@ -6,3 +6,5 @@ google-services.json
 /.idea/
 /.gradle/
 *.log
+uploads/
+web/dist/
