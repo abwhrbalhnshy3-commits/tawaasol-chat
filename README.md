@@ -1,2 +1,38 @@
-# tawaasol-chat
-Tawaasol Chat — a modern, secure Android messaging app (Kotlin + Jetpack Compose) with a Ktor backend, PostgreSQL, Redis, MinIO, and E2EE-ready architecture.
+# تواصل (Tawaasol Chat)
+
+تطبيق دردشة عربي كامل: محادثات فردية ومجموعات، رسائل صوتية وصور، تحديثات حالة،
+سجل مكالمات مع مكالمات صوتية/مرئية عبر WebRTC، إعدادات خصوصية ومظهر، ومساعد ذكي.
+
+- الواجهة: React + Vite + Tailwind (عربية RTL، تصميم تطبيق جوال)
+- الخادم: Node.js + Express + Socket.IO + MongoDB
+- الواجهة تعمل كتطبيق ويب تقدمي (PWA) قابل للتثبيت على أندرويد من المتصفح
+
+## التشغيل
+
+```bash
+docker compose -f docker-compose.base44.yml up -d --build
+```
+
+- التطبيق: http://localhost:3000
+- واجهة الـ API: http://localhost:4000/api/health
+
+حساب تجريبي جاهز (بيانات مهيأة تلقائياً):
+
+```
+0500000000 / 123456
+```
+
+## البنية
+
+```
+server/   خادم Express + Socket.IO + نماذج Mongoose + المساعد الذكي
+web/      تطبيق React (RTL) مع صفحات المحادثات والتحديثات والمكالمات والإعدادات
+android/  هيكل Kotlin قديم (غير مبني ضمن هذه البيئة)
+mobile/   هيكل React Native قديم (غير مبني ضمن هذه البيئة)
+```
+
+## المساعد الذكي
+
+يعمل المساعد محلياً بدون مفاتيح (تلخيص، صياغة رسائل، حسابات، أفكار).
+لتفعيل نموذج خارجي أضف `AI_API_KEY` (وأيضاً `AI_BASE_URL` / `AI_MODEL` عند الحاجة)
+عبر صفحة الأسرار في المنصة.

@@ -1,0 +1,91 @@
+name: tawasol
+
+services:
+  mongo:
+    image: mongo:7
+    restart: on-failure
+    command: ['mongod', '--quiet']
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  seed:
+    image: node:22
+    working_dir: /app
+    restart: 'no'
+    volumes:
+      - ./server:/app
+      - server-node-modules:/app/node_modules
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/tawasol
+      - NODE_ENV=development
+    command: ['sh', '-ec', 'npm install --no-audit --no-fund && node src/seed.js']
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  api:
+    image: node:22
+    working_dir: /app
+    restart: on-failure
+    volumes:
+      - ./server:/app
+      - server-node-modules:/app/node_modules
+      - uploads:/data/uploads
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/tawasol
+      - PORT=4000
+      - UPLOAD_DIR=/data/uploads
+      - NODE_ENV=development
+    env_file:
+      - ./.env.base44-defaults
+      - /run/base44/app.env
+    command: ['sh', '-ec', 'npm install --no-audit --no-fund && exec node --watch src/index.js']
+    ports:
+      - '4000:4000'
+    depends_on:
+      mongo:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 90s
+
+  web:
+    image: node:22
+    working_dir: /app
+    restart: on-failure
+    volumes:
+      - ./web:/app
+      - web-node-modules:/app/node_modules
+    environment:
+      - BASE44_PREVIEW_MODE
+      - BASE44_SANDBOX_HOST_DOMAIN
+      - CHOKIDAR_USEPOLLING=true
+    command: ['sh', '-ec', 'npm install --no-audit --no-fund && exec npm run dev -- --host 0.0.0.0 --port 5173']
+    ports:
+      - '3000:5173'
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:5173/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 120s
+
+volumes:
+  mongo-data:
+  server-node-modules:
+  web-node-modules:
+  uploads:
